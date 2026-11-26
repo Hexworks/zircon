@@ -1,0 +1,11 @@
+# The host's light or dark mode and colors live in one observable SystemTheme that renderers write
+
+Following the host's theme first meant a one-shot `SystemThemeDetector` that shelled out (gsettings, `defaults`, the registry) whenever `ThemeMode.SYSTEM` was resolved. That is slow per call, never notices a change, and knows nothing about a terminal's colors. Since 2026-11-17 `SystemTheme` in core is a process-wide live object, like `ZirconDefaults` ([ADR-0009](./0009-per-grid-config-and-process-wide-defaults.md)): a mode property (light or dark, never "system") and a palette property (the host's exact colors, null when it has none), read-only for applications and written by whoever knows best. The terminal session publishes the terminal's colors ([ADR-0024](./0024-terminal-adopts-the-terminals-own-colors.md)); `TileGridView` uses Compose's answer where Skiko knows the theme and samples the detector off the UI thread elsewhere; the browser targets listen to `prefers-color-scheme`. `ThemeMode.SYSTEM` stays the application's wish and resolves against the last known mode. `Screen.followSystemPalette { mode -> family(mode) }` binds a screen to the object: it uses the host palette when there is one, else the given family in the host's mode, and ends itself when the screen's palette is set to something it did not produce. Rejected: letting Compose's `isSystemInDarkTheme()` drive the mode everywhere (on the Linux desktop Skiko answers "unknown", which reads as a constant light and would override the correct gsettings answer); carrying terminal colors through the detector (it yields light or dark only).
+
+## Consequences
+
+- `SystemTheme` is static state. `refresh()` shells out on the desktop and must never run per frame; tests that touch it call `reset()` afterwards.
+- Setting a palette explicitly on a following screen ends the follow. That is how a user's pick wins over the system.
+- Palettes have no equality (a factory call builds a new instance), so code that must tell the follow's own writes from explicit ones compares names, which are unique.
+- The detector remains as the fallback source, configured in `ZirconDefaults`.
+- The sessions are recorded in [system-theme-handover.md](../system-theme-handover.md).

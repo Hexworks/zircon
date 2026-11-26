@@ -1,0 +1,11 @@
+# The terminal renderer draws text cells in truecolor and writes only what changed
+
+`zircon.terminal` (decided 2026-10-29, ships in 2.0.0) runs a Zircon grid in a terminal emulator. One tile is one cell: CP437 and TrueType tilesets emit the tile's code point and the terminal's own font draws it, the tileset's pixel size is ignored, and layers with different tile sizes align by cell. Colors are truecolor SGR only. The renderer keeps two cell buffers, diffs them, coalesces runs with the same attributes, wraps each frame in synchronized output (`CSI ?2026`), and writes zero bytes for an idle frame. The grid keeps its size: it is centered and clipped in the terminal, with a banner when it does not fit, and a terminal resize only forces a full redraw. The cursor is the terminal's own. Rejected: the kitty graphics protocol or Sixel for graphical tilesets (support differs per terminal, it is slow, and foot and alacritty lack kitty graphics); a 256-color fallback (every target terminal speaks truecolor, so quantization and detection are not worth their code); resizing the `TileGrid` with the terminal (a large core change that would reach the Compose renderer too); drawing the cursor as an inverted cell (it fights the terminal's own cursor); indexed ANSI colors so the terminal recolors the UI, as mc does (see [ADR-0024](./0024-terminal-adopts-the-terminals-own-colors.md) for what is done instead).
+
+## Consequences
+
+- Graphical tiles and graphical tilesets cannot be shown. They draw a placeholder and report an error once per resource ([ADR-0015](./0015-exceptions-contained-per-unit-of-work.md)); examples that need them are marked `textOnly = false` and hidden in the terminal launcher.
+- Wide characters (East Asian wide, emoji presentation) become U+FFFD and zero-width ones are skipped, so the grid never desyncs from the terminal's columns.
+- Glyphs depend on the user's terminal font. What a TrueType tileset guarantees in Compose (box drawing drawn in code, [ADR-0026](./0026-nerd-fonts-opt-in-box-drawing-in-code.md)) is not guaranteed here.
+- tmux downsamples to 256 colors unless the outer terminal is declared truecolor. This is documented, not worked around.
+- The performance bar is the 240x135 benchmark with every cell changing at 30 fps or more and a render tick under 4 ms, judged on the JVM.

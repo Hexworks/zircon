@@ -1,0 +1,10 @@
+# The public API is explicit, validated in the build, and Kotlin-only
+
+1.x grew its public surface by accident: anything not marked `internal` was API, internal types leaked through public signatures, every builder existed twice (`buildButton` and a DSL), and Java interop annotations were spread through the code. 2.0 is the one chance to break all of that at once, so the rules are enforced by the build: every published module uses `explicitApi()`; the binary-compatibility-validator's `apiCheck` compares the public surface with the committed `.api` dump; a `checkApiLeaks` task in `zircon.core` fails when a type from an `internal` package appears in a public signature. The DSL is bare nouns everywhere (`button { }`, `hBox { }`, `tileGrid { }`) and the `buildX` functions are deleted. `Position(x, y)` and `Size(w, h)` factory functions replace `create` and builders. The library targets Kotlin callers only. Rejected: keeping Java interop (`@JvmStatic`, `@JvmOverloads`, builder classes shaped for Java cost API surface on every declaration, and a multiplatform library has no Java callers on most targets); keeping `buildX` as deprecated aliases (2.0 is a single breaking release, see [ADR-0008](./0008-single-2-0-0-release-from-master.md)).
+
+## Consequences
+
+- A change to a public declaration needs `./gradlew apiDump` and the regenerated dump in the same commit, or `check` fails.
+- `Base*` abstract classes are user extension points and live in `api/.../base/` only when all their supertypes are public (`BaseView`, `BaseComponentBuilder`, `BaseContainerBuilder`, `BasePalette`, `BasePosition`, `BaseSize`, `BaseTilesetResource`). `BaseGameArea`, `BaseTileGraphics` and `BaseRenderer` stay internal because they implement internal interfaces; making them extension points means first deciding to publish those interfaces.
+- Test hooks that other modules need cannot be `internal`; the examples use an opt-in marker (`@ExamplesTestApi`) instead.
+- Inside a builder block the builder's own properties win over a caller's variable of the same name: write `this.tileset = tileset`, and `this@Outer.size` to reach an enclosing scope.

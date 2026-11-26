@@ -1,0 +1,10 @@
+# Tiles are a sealed hierarchy with no alpha blending and no per-tile texture hook
+
+The 1.x tile model assumed a renderer that draws each tile separately: users could implement their own `Tile`, colors blended by alpha, `Border`, `Underline` and `CrossedOut` modifiers drew extra geometry over a tile, and `TextureModifier`/`TextureTransformer` ran a CPU transform on each tile's texture. None of that survives a renderer that draws the whole grid in one shader pass ([ADR-0002](./0002-tile-grid-drawn-by-a-data-texture-shader.md)) or one that emits text cells ([ADR-0011](./0011-terminal-cells-are-text-in-truecolor-with-diffed-output.md)). In 2.0 `Tile` is a sealed interface (`CharacterTile`, `GraphicalTile`, `ImageTile`, `StackedTile`) so every renderer can handle it exhaustively; a transparent color means "keep what is below" and nothing blends; `Border`, `Underline` and `CrossedOut` are deleted; the whole `TextureModifier` cluster is deleted. `TileModifier` stays as the CPU, tile-to-tile transform (`Hidden`, `Blink`, the fades), which every renderer gets for free. Rejected: wiring `TextureTransformer` into the Compose renderer (it runs per tile per frame on a texture outside the atlas, which forces per-tile draws); keeping alpha (the shader would need the lower tile's colors per cell, and a terminal cannot blend at all).
+
+## Consequences
+
+- Custom `Tile` implementations, image dictionary tilesets and stacked translucent tiles from 1.x cannot be ported; `ROADMAP.md` lists what may come back (pre-rendered stacked tiles, image tiles).
+- Anything that used transparency for an effect needs another mechanism: the modal backdrop is a darkened capture ([ADR-0017](./0017-modal-backdrop-is-a-darkened-capture.md)), and color math returns a transparent color unchanged instead of producing opaque black.
+- New graphical effects (glow, flip, outline) go into the shader as per-cell data or as pre-baked atlas variants. Do not reintroduce a per-tile CPU hook on textures.
+- A tile a renderer cannot draw is replaced by a visible placeholder ([ADR-0015](./0015-exceptions-contained-per-unit-of-work.md)).

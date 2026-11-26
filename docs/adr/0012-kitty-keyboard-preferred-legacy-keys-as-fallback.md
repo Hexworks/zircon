@@ -1,0 +1,10 @@
+# The terminal renderer prefers the kitty keyboard protocol and falls back to legacy keys with a synthesized release
+
+Core's input model needs key releases: Tab focus navigation, the default activation shortcut and number inputs act on `KEY_RELEASED`. Legacy terminal key encodings have no releases, need a timeout to tell Esc from Alt, and cannot tell Ctrl+I from Tab. The first design (2026-10-29) therefore required the kitty keyboard protocol and aborted when the `CSI ? u` query went unanswered. That turned out to exclude too much: tmux never answers the query in any version, and screen, xterm, editor terminals and mosh do not either; the owner's own tmux session crashed on it. Since 2026-11-17 the session queries the protocol and pushes its flags, and when no answer comes it keeps running on the legacy encodings, logs a warning, and has the parser append a `KEY_RELEASED` copy after every `KEY_PRESSED`. `runTerminal(requireKittyKeyboard = true)` brings the fail-fast back for an application that needs real releases or chords. Mouse input is SGR 1006 with any-event tracking 1003 in both modes, so hover works. Rejected: failing without the protocol (above); legacy keys without the synthesized release (Tab focus and number inputs would be dead with no error anywhere); a full legacy parser as the only input path (no releases or repeats anywhere, even where the terminal could report them).
+
+## Consequences
+
+- On legacy keys there are no real releases or repeats, a lone ESC at the end of a read is Escape while ESC plus a byte is Alt, Ctrl+I, Ctrl+M and Ctrl+H arrive as Tab, Enter and Backspace, and modifiers exist only where the encoding carries them.
+- The kitty flags push is sent even in legacy mode: tmux with `extended-keys on` then forwards modified keys in the CSI u form, and other terminals ignore it.
+- Ctrl+C is a key event, not a signal. `runTerminal(quitKeys = ...)` decides what stops the loop; an empty set leaves it to the application.
+- `TerminalSession.hasKittyKeyboard` tells an application which mode it got.

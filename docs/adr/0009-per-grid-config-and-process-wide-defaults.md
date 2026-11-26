@@ -1,0 +1,10 @@
+# Per-grid settings live in TileGridConfig, process-wide ones in an immutable ZirconDefaults snapshot
+
+The 1.x `AppConfig` was two things at once: settings of one grid (size, tileset, cursor blink) and defaults for the whole process (default tileset, debug mode, shortcuts) that a hidden `RuntimeConfig` singleton handed to every builder. Building a grid installed its config as the global, which breaks as soon as a window holds several grids ([ADR-0003](./0003-composable-first-entry-point.md)). It is now split. `TileGridConfig` is immutable, built by `tileGrid { }` and owned by the grid. `ZirconDefaults.current` is an immutable snapshot replaced as a whole by `zirconDefaults { }`; it carries the default tileset, component theme and palette, debug and shortcut settings and the `onError` hook of [ADR-0015](./0015-exceptions-contained-per-unit-of-work.md). Building a grid never touches it, and internals read it live through getters, so it can be replaced at any time. Rejected: keeping the global hidden behind `TileGridBuilder.build()` (the second grid built would silently reset the defaults of the first); removing the global entirely (the animation runner, the event dispatcher, views and the graphics builders have no grid handle to read from; `ZirconDefaults.current` is the single place to change if that is ever done); a mutable `object` with `var`s (the owner preferred a snapshot so a reader never sees a half-applied change).
+
+## Consequences
+
+- Anything stored in `ZirconDefaults.current` lives for the whole process. A closure put there must not capture a screen unless it is replaced rather than chained; the examples leaked every rebuilt screen through a chained error handler.
+- Tests that install defaults or an error hook must restore the previous snapshot, since the state is static.
+- Process-wide by design also means the error hook and the system theme ([ADR-0023](./0023-system-theme-is-a-live-object.md)) are not per grid.
+- A layer built with `layer { }` takes its tileset from `ZirconDefaults`, not from the screen it is later added to.

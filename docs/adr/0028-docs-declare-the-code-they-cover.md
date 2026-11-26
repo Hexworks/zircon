@@ -1,0 +1,14 @@
+# Docs declare the code they cover; a Stop hook makes agents re-read them, and undocumented code is listed as debt
+
+Docs drift from the code when updating them depends on someone remembering to. Every doc therefore lists the files it describes in a `covers` frontmatter glob list (same syntax as the guidelines' `paths`, see [ADR-0027](./0027-guidelines-declare-their-triggers.md)), every other file is in `covers-ignore` in [docs/readme.md](../readme.md), and two deterministic checks share one script, [`scripts/docs-check.mjs`](../../scripts/docs-check.mjs): `make docs-check` (in `make test` and CI) fails on a broken relative link or `#anchor`, or a file no doc covers. For Claude Code, a Stop hook (`.claude/hooks/docs.mjs`) won't end a turn until every doc covering a file the agent changed was read in full with the Read tool, or edited, after that change. Whether a doc's prose is still true can't be checked mechanically, so the hook enforces the one thing that can be: the agent loaded the whole doc after its last change.
+
+When this was adopted (2026-11-22) Zircon had about 920 Kotlin files and docs for only a few areas: themes, palettes, the system theme, animations and the terminal renderer. Coverage is therefore incremental: the packages no doc describes are listed one line each in `covers-ignore` as debt, and a line is removed when a doc takes the package into its `covers`. Rejected: writing docs for every area in one go (docs written from a quick read of 920 files would need review and could be wrong); one broad ignore glob for `zircon.core` (a new package would be ignored silently, while per-package lines make it fail the check until it gets a doc or is added on purpose); the guidelines hook alone, without this check (a reminder before the edit can be ignored, stale docs need a check that holds); blocking `git commit` (surfaces late, misses commits made outside Claude); an "I checked it" command (a ritual that needs no reading); checking external URLs (needs network, fails for reasons unrelated to the change).
+
+## Consequences
+
+- `covers-ignore` wins over `covers`. A file inside a debt package that a doc already covers needs a `!` line in `covers-ignore` to take it back out.
+- Only the agent's changes count: files it edits, plus files whose mtime moved during its shell commands. The user's own edits during the session never block a turn.
+- Only the user can let a blocked turn end: `DOCS_CHECK=off`, or a one-shot `build/docs-check-skip` file.
+- Reading a big doc in full costs tokens on every covered change. The fix is narrower `covers` or splitting the doc, not partial reads.
+- The root `README.md`, `ANIMATIONS.md` and `zircon.terminal/README.md` carry frontmatter, which GitHub shows as a small table above the text.
+- Node 22 is pinned in `mise.toml` for the script and the hooks; they are the repo's only Node code.

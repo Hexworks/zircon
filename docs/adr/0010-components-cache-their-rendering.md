@@ -1,0 +1,10 @@
+# Components cache their rendering, and the render tick allocates nothing per tile
+
+The render tick runs per cell per layer per frame: at 240x135 that is 32,400 cells times the number of layers, 60 times a second. Two rules follow from measurements on 2026-10-29. First, a component renders into one `FastTileGraphics` that `DefaultComponent.render()` returns until something invalidates it; before, every component redrew itself every frame, which was 6.9 ms of an 11.3 ms frame. Invalidation comes from hooks on the observables a renderer reads (state, style, tileset, theme and palette, bounds, text, selection, scroll offsets and a per-class `renderInputs` list), from the event dispatcher whenever a component answers an event with anything but `Pass`, and from explicit `invalidateRender()` calls. Second, the per-tile path in `BaseRenderer`, the tile map and the tileset lookups must not box, build string keys or allocate lists; removing those took the same frame from 3.15 ms to 0.96 ms (a nullable `Int` return alone was 45% of the render time). Rejected: redrawing every frame and optimizing each component renderer (the cost is in doing the work at all); dirty rectangles in the renderers (the shader already redraws the whole grid for the price of one pass, the cost was on the core side).
+
+## Consequences
+
+- A custom component whose renderer reads state that is not one of the hooked observables must call `invalidateRender()` or override `renderInputs`. The symptom otherwise is a component that never visually updates.
+- Time-based rendering opts out with `rendersOnEveryFrame` on the renderer or rendering strategy (post processors such as the typing effect, the game area).
+- The hooks are installed on the first `render()`, not in the base constructor, because a subclass's delegated properties are not initialized yet when the base class constructor runs.
+- Changes to `BaseRenderer` or the tile map need a profile, not a guess: use JFR with `-XX:+DebugNonSafepoints`, without which inlining attributes the cost to the wrong frame. The 240x135 benchmark example is the regression scene.

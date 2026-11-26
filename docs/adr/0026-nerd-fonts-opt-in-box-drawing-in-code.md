@@ -1,0 +1,11 @@
+# Nerd Fonts ship in an opt-in module, and TrueType tilesets draw box and block characters in code
+
+Themes like Neobrutalism need heavy box drawing, eighth blocks and icons that CP437 sheets do not have, so a Unicode font had to be bundled for the desktop and the browser. Twenty-two Nerd Fonts (the Mono Regular cut, where icons are one cell wide) come to about 65 MB, which no user of `zircon.compose` should pay for by default. They live in a separate module, `zircon.fonts`, that an application adds and activates with `NerdFonts.install()`; the resource descriptors stay in core beside the retro fonts so shared code can list them. Independently of the font, `TrueTypeTileset` draws U+2500 to U+259F (box drawing and block elements) itself, the way kitty and Windows Terminal do, and rasterizes all glyphs with antialiasing, full hinting and no subpixel positioning at whole-pixel origins. Rejected: bundling the fonts in `zircon.compose` (size); taking box drawing glyphs from the font (the tileset shrinks and centers each glyph to fit its cell, so lines stopped short of the cell edges and every border and shadow broke into dashes in all 22 fonts); stretching the font's cell box to fill the cell (letters distort by up to 25% in some fonts); a natural width per font (breaks the rule that these fonts are half as wide as tall, which the tile sizes rely on); the platform's default rasterization (slight hinting with subpixel positioning smeared stems over two gray columns in the atlas); no antialiasing at all (crisp but jagged for vector fonts).
+
+## Consequences
+
+- `NerdFonts.install()` must be called: Compose resources belong to their module and wasm has no service loading.
+- Box and block characters look the same in every TrueType font because none of them come from the font. This holds for the Compose renderer only; a terminal draws its own glyphs ([ADR-0011](./0011-terminal-cells-are-text-in-truecolor-with-diffed-output.md)).
+- A tile holds one `Char`, so only icons in the Basic Multilingual Plane are reachable; the Material Design set above U+F0000 is not.
+- Glyphs a font lacks fall back to a system font on the JVM but not in the browser, where they show as missing-glyph boxes.
+- Pixel fonts drawn off their native size stay soft whatever the settings; fixing that needs a native pixel size per font.
