@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import org.hexworks.zircon.api.color.ANSIColor
 import org.hexworks.zircon.api.color.palette.ansi.DefaultAnsiPalette
 import org.hexworks.zircon.api.data.Position
+import org.hexworks.zircon.api.data.Size
 import org.hexworks.zircon.api.resource.Resource
 import org.hexworks.zircon.api.resource.ResourceLoader
 import org.hexworks.zircon.api.resource.Resources
@@ -185,6 +186,38 @@ class DesignerScreenTest {
     }
 
     @Test
+    fun theSizeOfANewMockupIsTypedIntoTheDialog() {
+        key(KeyCode.KEY_N, ctrl = true)
+        replaceText(NEW_WIDTH_FIELD, "12")
+        replaceText(NEW_HEIGHT_FIELD, "7")
+
+        click(CREATE_BUTTON)
+
+        session.editor.mockup.size shouldBe Size(12, 7)
+    }
+
+    @Test
+    fun enterInASizeFieldCreatesTheMockup() {
+        key(KeyCode.KEY_N, ctrl = true)
+        replaceText(NEW_WIDTH_FIELD, "20")
+
+        key(KeyCode.ENTER)
+
+        session.editor.mockup.size shouldBe Size(20, 30)
+    }
+
+    @Test
+    fun lettersTypedIntoASizeFieldAreLeftOut() {
+        key(KeyCode.KEY_N, ctrl = true)
+        replaceText(NEW_WIDTH_FIELD, "4")
+        type('x')
+
+        click(CREATE_BUTTON)
+
+        session.editor.mockup.size shouldBe Size(4, 30)
+    }
+
+    @Test
     fun escapeCancelsADialogAndKeepsTheMockup() {
         click(canvasCell(3, 4))
 
@@ -265,6 +298,13 @@ class DesignerScreenTest {
         grid.process(MouseEvent(type, button, position), UIEventPhase.TARGET)
     }
 
+    /** Clicks at the end of a two digit field, deletes what is there and types [text]. */
+    private fun replaceText(field: Position, text: String) {
+        click(field)
+        repeat(2) { key(KeyCode.BACKSPACE) }
+        text.forEach { digit -> key(KeyCode.valueOf("DIGIT_$digit"), text = digit.toString()) }
+    }
+
     private fun type(character: Char) = key(KeyCode.valueOf("KEY_" + character.uppercaseChar()), text = character.toString())
 
     private fun key(code: KeyCode, ctrl: Boolean = false, text: String = "") {
@@ -287,5 +327,7 @@ class DesignerScreenTest {
         // Dialogs are centered; their first button is below the content, at the left.
         val CONFIRM_DISCARD_BUTTON = Position(35, 16)
         val CREATE_BUTTON = Position(39, 17)
+        val NEW_WIDTH_FIELD = Position(50, 14)
+        val NEW_HEIGHT_FIELD = Position(50, 15)
     }
 }

@@ -2,11 +2,11 @@ package org.hexworks.zircon.designer.ui
 
 import org.hexworks.zircon.api.ComponentDecorations.box
 import org.hexworks.zircon.api.builder.component.button
-import org.hexworks.zircon.api.builder.component.horizontalNumberInput
 import org.hexworks.zircon.api.builder.component.input
 import org.hexworks.zircon.api.builder.component.label
 import org.hexworks.zircon.api.builder.component.modal
 import org.hexworks.zircon.api.builder.component.panel
+import org.hexworks.zircon.api.component.Input
 import org.hexworks.zircon.api.component.Panel
 import org.hexworks.zircon.api.component.builder.base.decorations
 import org.hexworks.zircon.api.component.modal.Modal
@@ -52,29 +52,47 @@ internal class Dialogs(private val screen: Screen) {
         }
     }
 
-    /** Asks for the width and height of a new mockup. */
+    /**
+     * Asks for the width and height of a new mockup, starting from [initial]. `Enter` in a
+     * field confirms. A field that holds no number keeps the initial value, and a number
+     * outside 1..[MAX_MOCKUP_SIDE] is brought into it.
+     */
     fun askForSize(initial: Size, onConfirmed: (Size) -> Unit) {
-        open(title = "New mockup", contentSize = Size(SIZE_DIALOG_WIDTH, SIZE_DIALOG_HEIGHT), confirmLabel = "Create") { content, _ ->
-            content.addComponent(label { +"Width" })
-            val width = horizontalNumberInput {
-                position = Position(NUMBER_COLUMN, 0)
-                maxValue = MAX_MOCKUP_SIDE
-                minValue = 1
-                initialValue = initial.width
+        open(title = "New mockup", contentSize = Size(SIZE_DIALOG_WIDTH, SIZE_DIALOG_HEIGHT), confirmLabel = "Create") { content, confirm ->
+            val width = content.addNumberField(label = "Width", row = 0, initial = initial.width, confirm = confirm)
+            val height = content.addNumberField(label = "Height", row = 1, initial = initial.height, confirm = confirm)
+            width.requestFocus()
+            val result: () -> Unit = {
+                onConfirmed(Size(sideFrom(width.text, initial.width), sideFrom(height.text, initial.height)))
             }
-            content.addComponent(width)
-            content.addComponent(label { +"Height"; position = Position(0, 1) })
-            val height = horizontalNumberInput {
-                position = Position(NUMBER_COLUMN, 1)
-                maxValue = MAX_MOCKUP_SIDE
-                minValue = 1
-                initialValue = initial.height
-            }
-            content.addComponent(height)
-            val result: () -> Unit = { onConfirmed(Size(width.currentValue, height.currentValue)) }
             result
         }
     }
+
+    // A plain text field that takes digits only: core's number input does not take typing yet.
+    private fun Panel.addNumberField(label: String, row: Int, initial: Int, confirm: () -> Unit): Input {
+        addComponent(label { +label; position = Position(0, row) })
+        val field = input {
+            position = Position(NUMBER_COLUMN, row)
+            width = NUMBER_FIELD_WIDTH
+            maxLength = MAX_MOCKUP_SIDE.toString().length
+            text = initial.toString()
+        }
+        addComponent(field)
+        field.textProperty.onChange { (_, typed) ->
+            val digits = typed.filter { it.isDigit() }
+            if (digits != typed) field.text = digits
+        }
+        field.handleKeyboardEvents(KeyboardEventType.KEY_PRESSED) { event, _ ->
+            if (event.code == KeyCode.ENTER) {
+                confirm()
+                Processed
+            } else Pass
+        }
+        return field
+    }
+
+    private fun sideFrom(text: String, fallback: Int): Int = (text.toIntOrNull() ?: fallback).coerceIn(1, MAX_MOCKUP_SIDE)
 
     /** Shows [message] and runs [onConfirmed] when the user picks [confirmLabel]. */
     fun confirm(title: String, message: String, confirmLabel: String, onConfirmed: () -> Unit) {
@@ -147,6 +165,7 @@ internal class Dialogs(private val screen: Screen) {
         const val SIZE_DIALOG_WIDTH = 24
         const val SIZE_DIALOG_HEIGHT = 2
         const val NUMBER_COLUMN = 8
+        const val NUMBER_FIELD_WIDTH = 5
         const val MAX_MOCKUP_SIDE = 500
         const val MIN_CONFIRM_WIDTH = 24
         const val CONFIRM_DIALOG_HEIGHT = 1

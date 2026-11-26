@@ -9,6 +9,7 @@ import androidx.compose.ui.use
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.hexworks.zircon.api.data.Position
+import org.hexworks.zircon.api.data.Size
 import org.hexworks.zircon.api.uievent.KeyCode
 import org.hexworks.zircon.api.uievent.KeyboardEvent
 import org.hexworks.zircon.api.uievent.KeyboardEventType
@@ -66,6 +67,14 @@ class DesignerAppTest {
 
             session.catalogFor(FontType.NERD).search("account").map { it.name }.contains("Material Design") shouldBe true
         }
+    }
+
+    /** For the eye as well: the screenshot shows the two size fields of the dialog. */
+    @Test
+    fun showsTheNewMockupDialog() = inScene("new-mockup-dialog") { _ ->
+        shownGrid.process(KeyboardEvent(KeyboardEventType.KEY_PRESSED, KeyCode.KEY_N, "", ctrlDown = true), UIEventPhase.TARGET)
+
+        session.editor.mockup.size shouldBe Size(60, 30)
     }
 
     private lateinit var shownGrid: InternalTileGrid

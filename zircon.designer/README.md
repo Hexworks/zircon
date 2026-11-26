@@ -32,7 +32,7 @@ Run it with `make designer`, or `./gradlew :zircon.designer.desktop:jvmRun`.
   the swatches (left click: foreground, right click: background) or from the two hex
   fields. `Swap` exchanges the colors. With `Pick` on, or while `Alt` is held, a click on
   the canvas takes the glyph and colors of that cell instead of painting.
-- **Toolbar.** `New` asks for a size, `Open`, `Save` and `Save as` read and write `.xp`
+- **Toolbar.** `New` asks for a width and a height (1 to 500, typed into two fields), `Open`, `Save` and `Save as` read and write `.xp`
   files, `Export Kotlin` writes a function that draws the mockup. Paths are typed, relative
   to the directory the designer was started in.
 
@@ -43,7 +43,7 @@ Run it with `make designer`, or `./gradlew :zircon.designer.desktop:jvmRun`.
 | `Ctrl+F` | focus the search field |
 | `X` | swap foreground and background |
 | `Alt` + click | pick from the canvas |
-| `Esc`, `Enter` | cancel a dialog, confirm a path |
+| `Esc`, `Enter` | cancel a dialog, confirm a path or a size |
 
 ## Files
 
@@ -95,4 +95,6 @@ a line), `cp437_glyphs.tsv` from the Unicode names of the Code Page 437 glyphs.
 - A Nerd Font shows every listed icon; a CP437 sheet or a retro font is only offered the
   glyphs of Code Page 437, since the designer does not know what else such a font has.
 - Closing the window does not ask about unsaved changes.
+- The size fields of `New` are text fields that keep digits only: core's `NumberInput` does
+  not take typing yet.
 - `Alt` + click depends on the window manager passing that click on; `Pick` always works.
