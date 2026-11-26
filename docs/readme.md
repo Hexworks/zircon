@@ -21,6 +21,7 @@ covers-ignore:
   - "**/composeResources/**"
   - "**/src/*Main/resources/**"
   - "zircon.examples/resources/**"
+  - "zircon.designer/resources/**"
   # Debt: code no doc describes yet. Remove a line when a doc takes it into its `covers`.
   - "detekt.yml"
   - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/*.kt"
@@ -122,6 +123,8 @@ covers-ignore:
 - [research/](./research/semantic-component-palettes.md): research notes behind decisions
 - [zircon.terminal/README.md](../zircon.terminal/README.md): the terminal renderer, its requirements and the by-hand smoke test
 - [zircon.compose/README.md](../zircon.compose/README.md): the Compose renderer
+- [zircon.designer/README.md](../zircon.designer/README.md): the UI designer app, how to use it and how it is built; its plans are in [zircon.designer/ROADMAP.md](../zircon.designer/ROADMAP.md)
+- [GLOSSARY.md](../GLOSSARY.md): the terms the project has settled on
 - [adr/](./adr/): architecture decision records
 - [guidelines/](./guidelines/readme.md): working conventions (code, tests, docs, git)
 - [agents/](./agents/domain.md): how agent skills use the issue tracker, the triage labels and the domain docs

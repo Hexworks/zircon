@@ -8,6 +8,7 @@
 #   make test       ← run the whole check (docs check, tests on every host target, API checks)
 #   make docs-check ← doc links resolve and every file is covered by a doc
 #   make demo       ← run the demos app, asks whether to open it on the desktop or in the browser
+#   make designer   ← run the UI designer app in a desktop window
 #   make            ← runs the first target (build) by default
 #
 # Each target has a name, optional dependencies (other targets that must run
@@ -40,7 +41,7 @@ PLATFORM  ?=
 # These targets are commands, not files — always run them regardless of
 # whether a file with that name exists.
 
-.PHONY: build test docs-check demo demo-desktop demo-browser demo-terminal clean
+.PHONY: build test docs-check demo demo-desktop demo-browser demo-terminal designer clean
 
 
 # ─── Targets ─────────────────────────────────────────────────────────────────
@@ -134,6 +135,15 @@ demo-terminal:
 	$(GRADLE) $(GRADLE_FLAGS) :zircon.examples.terminal:linkReleaseExecutable$$target && \
 	ZIRCON_EXAMPLES_FILES=zircon.examples/resources/files \
 		zircon.examples.terminal/build/bin/$$dir/releaseExecutable/zircon.examples.terminal.kexe $(DEMO)
+
+# designer: Launch the UI designer (zircon.designer) in a desktop window.
+#
+#   Files are opened and saved relative to the directory this runs in.
+#
+# Usage: make designer
+
+designer:
+	$(GRADLE) $(GRADLE_FLAGS) :zircon.designer.desktop:jvmRun
 
 # clean: Remove all build outputs.
 clean:

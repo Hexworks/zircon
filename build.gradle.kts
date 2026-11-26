@@ -8,5 +8,6 @@ plugins {
 apiValidation {
     ignoredProjects += listOf(
         "zircon.examples", "zircon.examples.compose", "zircon.examples.desktop", "zircon.examples.web", "zircon.examples.terminal",
+        "zircon.designer", "zircon.designer.desktop",
     )
 }

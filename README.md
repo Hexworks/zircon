@@ -293,7 +293,7 @@ it and call `NerdFonts.install()` at startup. The box drawing and block element 
 every TrueType and Nerd Font are drawn by the renderer, so borders and shadows join at any
 cell size. Load your own with `loadCP437TilesetResource`,
 `loadFontTilesetResource` and `loadGraphicalTilesetResource`, and REXPaint drawings with
-`loadREXFile`. A graphical tileset is a zip of sprite sheets plus `tileset.json`; see
+`loadREXFile`; `saveREXFile` writes them. A graphical tileset is a zip of sprite sheets plus `tileset.json`; see
 `GraphicalTilesetMetadata`.
 
 Resources with `ResourceType.PROJECT` are read from Compose resources. Register your
@@ -310,6 +310,7 @@ application's own with `ComposeResourceLoader.addProjectResources { Res.readByte
 | `zircon.examples` | jvm, wasmJs, linux, macOS | The demos as plain Zircon code, plus their data files in `resources/`. |
 | `zircon.examples.compose` | jvm, wasmJs | The demos as a composable (`ExamplesApp`) with the data files as Compose resources. |
 | `zircon.examples.desktop`, `zircon.examples.web`, `zircon.examples.terminal` | jvm / wasmJs / jvm + native | Launchers for the demos. |
+| `zircon.designer`, `zircon.designer.desktop` | jvm | The UI designer: paint mockups with the glyphs of a font and save them as `.xp`. See its [README](zircon.designer/README.md). |
 
 Android is planned for 2.1.
 
@@ -318,6 +319,7 @@ Android is planned for 2.1.
 ```sh
 ./gradlew :zircon.examples.desktop:jvmRun                 # desktop demos
 ./gradlew :zircon.examples.web:wasmJsBrowserDevelopmentRun # demos in your browser
+./gradlew :zircon.designer.desktop:jvmRun                 # the UI designer (make designer)
 ./gradlew check                                           # tests on every host target, API checks
 ```
 
