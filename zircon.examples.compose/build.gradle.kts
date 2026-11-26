@@ -27,6 +27,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":zircon.examples"))
             api(project(":zircon.compose"))
+            implementation(project(":zircon.fonts"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.ui)

@@ -25,7 +25,9 @@ import org.hexworks.zircon.compose.shader.AtlasInfo
 /**
  * A monospace TrueType font turned into a glyph atlas on demand: the first time a
  * character is drawn it is rasterized (white on transparent) into the next free cell of
- * the atlas, and the atlas version bumps so the shader re-uploads it.
+ * the atlas, and the atlas version bumps so the shader re-uploads it. The box drawing and
+ * block element glyphs are drawn in code instead ([BoxDrawing]), so borders and shadows
+ * join whatever the font's own cell looks like.
  */
 public class TrueTypeTileset(resource: TilesetResource) : ComposeTileset(resource) {
 
@@ -43,7 +45,7 @@ public class TrueTypeTileset(resource: TilesetResource) : ComposeTileset(resourc
         measurer = createTextMeasurer()
         // Size by the cell height, then shrink until a wide glyph and its line height fit the
         // slot: a glyph that spills over would land in the neighbouring slots of the atlas.
-        val nominal = TextStyle(fontFamily = family, fontSize = (height * FONT_SIZE_RATIO).sp, color = Color.White)
+        val nominal = pixelAligned(TextStyle(fontFamily = family, fontSize = (height * FONT_SIZE_RATIO).sp, color = Color.White))
         val probe = measurer.measure(PROBE_TEXT, nominal, density = density).size
         val fit = minOf(1f, width.toFloat() / probe.width, height.toFloat() / probe.height)
         style = nominal.copy(fontSize = (height * FONT_SIZE_RATIO * fit).sp)
@@ -76,15 +78,20 @@ public class TrueTypeTileset(resource: TilesetResource) : ComposeTileset(resourc
         slots[char] = slot
         if (char == ' ') return slot
         val image = atlas ?: return slot
-        val layout = measurer.measure(char.toString(), style, density = density)
         val slotLeft = (slot % COLUMNS * width).toFloat()
         val slotTop = (slot / COLUMNS * height).toFloat()
-        val x = slotLeft + (width - layout.size.width) / 2f
-        val y = slotTop + (height - layout.size.height) / 2f
+        val layout = if (BoxDrawing.handles(char)) null else measurer.measure(char.toString(), style, density = density)
         CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(image.width.toFloat(), image.height.toFloat())) {
             // Clipped to the slot: whatever still overhangs must not bleed into other glyphs.
             clipRect(slotLeft, slotTop, slotLeft + width, slotTop + height) {
-                drawText(layout, topLeft = Offset(x, y))
+                if (layout == null) {
+                    with(BoxDrawing) { drawBoxGlyph(char, slotLeft.toInt(), slotTop.toInt(), width, height) }
+                } else {
+                    // Whole pixels: a fractional origin smears every stem over two columns.
+                    val x = slotLeft + (width - layout.size.width) / 2
+                    val y = slotTop + (height - layout.size.height) / 2
+                    drawText(layout, topLeft = Offset(x, y))
+                }
             }
         }
         version++
@@ -104,6 +111,14 @@ public class TrueTypeTileset(resource: TilesetResource) : ComposeTileset(resourc
  * Loads a font from its bytes; platform-specific because font parsing is.
  */
 internal expect fun fontFamilyFromBytes(name: String, bytes: ByteArray): FontFamily
+
+/**
+ * [style] rasterized for a glyph atlas drawn 1:1 on screen: full hinting and glyphs on whole
+ * pixels. The platform default (slight hinting, subpixel positioning) suits text that is
+ * laid out freely, but blurs a glyph that always sits at the same spot of its cell, and pixel
+ * fonts (Gohu, Terminess, BigBlueTerm) lose their pixel grid with it.
+ */
+internal expect fun pixelAligned(style: TextStyle): TextStyle
 
 /**
  * A text measurer with the platform's default font resolver, usable outside composition.

@@ -270,7 +270,11 @@ grid.start(skull)
 
 Zircon bundles 55 CP437 tilesets (`CP437TilesetResources`), 14 monospace TrueType fonts
 (`TrueTypeFontResources`) and the nethack graphical tileset
-(`GraphicalTilesetResources`). Load your own with `loadCP437TilesetResource`,
+(`GraphicalTilesetResources`). 22 Nerd Fonts (`NerdFontResources`: JetBrains Mono, the five
+Monaspace families, Iosevka Term and more) ship separately in `zircon.fonts` (~65 MB): add
+it and call `NerdFonts.install()` at startup. The box drawing and block element glyphs of
+every TrueType and Nerd Font are drawn by the renderer, so borders and shadows join at any
+cell size. Load your own with `loadCP437TilesetResource`,
 `loadFontTilesetResource` and `loadGraphicalTilesetResource`, and REXPaint drawings with
 `loadREXFile`. A graphical tileset is a zip of sprite sheets plus `tileset.json`; see
 `GraphicalTilesetMetadata`.
@@ -284,6 +288,7 @@ application's own with `ComposeResourceLoader.addProjectResources { Res.readByte
 |---|---|---|
 | `zircon.core` | jvm, js, wasmJs, iOS, macOS, linuxX64/Arm64, mingwX64 | Grid, layers, components, animations, resources. No rendering. |
 | `zircon.compose` | jvm, wasmJs | The Compose Multiplatform renderer: `TileGridView`, `runDesktop`, tilesets, bundled assets. |
+| `zircon.fonts` | jvm, wasmJs | The bundled Nerd Fonts (~65 MB) for the Compose renderer. Optional. |
 | `zircon.terminal` | jvm, linuxX64/Arm64, macosX64/Arm64 | The terminal renderer: `runTerminal`, ANSI output, kitty keyboard and SGR mouse input. |
 | `zircon.examples` | jvm, wasmJs, linux, macOS | The demos as plain Zircon code, plus their data files in `resources/`. |
 | `zircon.examples.compose` | jvm, wasmJs | The demos as a composable (`ExamplesApp`) with the data files as Compose resources. |

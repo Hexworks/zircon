@@ -89,6 +89,33 @@ public final class org/hexworks/zircon/api/ImageDictionaryTilesetResources {
 	public static final field INSTANCE Lorg/hexworks/zircon/api/ImageDictionaryTilesetResources;
 }
 
+public final class org/hexworks/zircon/api/NerdFontResources {
+	public static final field INSTANCE Lorg/hexworks/zircon/api/NerdFontResources;
+	public final fun all (I)Ljava/util/List;
+	public final fun bigBlueTerm (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun caskaydiaMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun departureMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun fantasqueSansMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun firaMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun gohuFont (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun iosevkaTerm (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun jetBrainsMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monaspaceArgon (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monaspaceKrypton (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monaspaceNeon (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monaspaceRadon (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monaspaceXenon (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun monoid (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun openDyslexicMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun overpassMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun proggyClean (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun recMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun robotoMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun sauceCodePro (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun shureTechMono (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public final fun terminess (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+}
+
 public final class org/hexworks/zircon/api/Palettes {
 	public static final field INSTANCE Lorg/hexworks/zircon/api/Palettes;
 	public final fun all ()Ljava/util/List;
@@ -60653,6 +60680,41 @@ public final class org/hexworks/zircon/internal/resource/BuiltInCP437TilesetReso
 	public fun isUnknown ()Z
 	public static fun valueOf (Ljava/lang/String;)Lorg/hexworks/zircon/internal/resource/BuiltInCP437TilesetResource;
 	public static fun values ()[Lorg/hexworks/zircon/internal/resource/BuiltInCP437TilesetResource;
+}
+
+public final class org/hexworks/zircon/internal/resource/BuiltInNerdFontResource : java/lang/Enum, org/hexworks/zircon/api/behavior/HasTitle {
+	public static final field BIG_BLUE_TERM Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field CASKAYDIA_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field Companion Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource$Companion;
+	public static final field DEPARTURE_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field FANTASQUE_SANS_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field FIRA_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field FONTS_DIR Ljava/lang/String;
+	public static final field GOHU_FONT Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field IOSEVKA_TERM Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field JETBRAINS_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONASPACE_ARGON Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONASPACE_KRYPTON Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONASPACE_NEON Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONASPACE_RADON Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONASPACE_XENON Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field MONOID Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field OPEN_DYSLEXIC_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field OVERPASS_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field PROGGY_CLEAN Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field REC_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field ROBOTO_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field SAUCE_CODE_PRO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field SHURE_TECH_MONO Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static final field TERMINESS Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getTitle ()Ljava/lang/String;
+	public final fun toTilesetResource (I)Lorg/hexworks/zircon/api/resource/TilesetResource;
+	public static fun valueOf (Ljava/lang/String;)Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+	public static fun values ()[Lorg/hexworks/zircon/internal/resource/BuiltInNerdFontResource;
+}
+
+public final class org/hexworks/zircon/internal/resource/BuiltInNerdFontResource$Companion {
 }
 
 public final class org/hexworks/zircon/internal/resource/BuiltInTrueTypeFontResource : java/lang/Enum, org/hexworks/zircon/api/behavior/HasTitle {

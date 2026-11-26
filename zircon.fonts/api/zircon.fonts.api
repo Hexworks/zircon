@@ -1,0 +1,6 @@
+public final class org/hexworks/zircon/fonts/NerdFonts {
+	public static final field $stable I
+	public static final field INSTANCE Lorg/hexworks/zircon/fonts/NerdFonts;
+	public final fun install ()V
+}
+

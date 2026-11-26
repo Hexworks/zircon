@@ -5,6 +5,7 @@ import org.hexworks.zircon.api.resource.ResourceLoader
 import org.hexworks.zircon.api.resource.ResourceType
 import org.hexworks.zircon.api.resource.Resources
 import org.hexworks.zircon.compose.resources.Res
+import org.hexworks.zircon.internal.resource.BuiltInNerdFontResource
 
 /**
  * Reads [ResourceType.PROJECT] resources from Compose resources and
@@ -45,6 +46,9 @@ public object ComposeResourceLoader : ResourceLoader {
             runCatching { reader(resourcePath) }.getOrNull()?.let { return it }
         }
         return runCatching { Res.readBytes(resourcePath) }.getOrElse {
+            if (resourcePath.startsWith("files" + BuiltInNerdFontResource.FONTS_DIR + "/")) {
+                error("No Compose resource at '$resourcePath'. Nerd Fonts ship in zircon.fonts: add it and call NerdFonts.install().")
+            }
             error("No Compose resource at '$resourcePath'. Register your module's resources with ComposeResourceLoader.addProjectResources.")
         }
     }

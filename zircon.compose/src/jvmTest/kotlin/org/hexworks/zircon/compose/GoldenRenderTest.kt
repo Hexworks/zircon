@@ -115,4 +115,37 @@ class GoldenRenderTest {
 
         assertMatchesGolden("graphical-nethack", renderToPng(grid, ticks = 2))
     }
+
+    /**
+     * The box drawing and block element glyphs are drawn in code, not taken from the font:
+     * every glyph of both blocks on its own (16 a row, a blank column between), then boxes
+     * and shadows whose cells have to join.
+     */
+    @Test
+    fun drawsBoxDrawingAndBlockElementsInCode() {
+        val grid = tileGrid {
+            size = Size(32, 18)
+            tileset = TrueTypeFontResources.ibmBiosNarrow(16)
+        }
+        fun put(char: Char, x: Int, y: Int) = grid.draw(
+            characterTile {
+                character = char
+                withStyleSet {
+                    foregroundColor = Color.create(255, 255, 255)
+                    backgroundColor = Color.create(20, 30, 50)
+                }
+            },
+            Position(x, y),
+        )
+        ('─'..'▟').forEachIndexed { index, char -> put(char, index % 16 * 2, index / 16) }
+        listOf(
+            "┏━━┓▖╔══╦═╗ ╭──╮ ┌┬┐ ┅┅┅",
+            "┃  ┃▌║  ║ ║ │  │ ├┼┤ ┇░▒",
+            "┣━━┫▌╠══╬═╣ ╰──╯ └┴┘ ┇▓█",
+            "┗━━┛▌╚══╩═╝ ╒═╤╕ ╓─╥╖ ╱╱",
+            " ▀▀▀▘       ╘═╧╛ ╙─╨╜ ▔▁",
+        ).forEachIndexed { row, line -> line.forEachIndexed { x, char -> put(char, x, 11 + row) } }
+
+        assertMatchesGolden("box-drawing-in-code", renderToPng(grid, ticks = 2))
+    }
 }

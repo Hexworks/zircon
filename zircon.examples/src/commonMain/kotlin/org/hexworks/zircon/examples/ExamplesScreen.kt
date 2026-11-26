@@ -1,6 +1,8 @@
 package org.hexworks.zircon.examples
 
+import org.hexworks.cobalt.databinding.api.collection.ListProperty
 import org.hexworks.cobalt.databinding.api.extension.toProperty
+import kotlinx.collections.immutable.toPersistentList
 import org.hexworks.cobalt.events.api.Subscription
 import org.hexworks.cobalt.databinding.api.property.Property
 import org.hexworks.cobalt.databinding.api.value.ObservableValue
@@ -73,6 +75,8 @@ class ExamplesScreen(
     val onFrame: () -> Unit,
     /** The tileset the grid and its components draw with; carried over to a rebuilt screen. */
     internal val tilesetProperty: Property<TilesetResource>,
+    /** The kind of tileset the size and tileset selectors offer; carried over to a rebuilt screen. */
+    internal val fontTypeProperty: Property<FontType>,
     /** The palette in effect, the screen's own; setting it is picking that palette. */
     internal val paletteProperty: Property<ComponentPalette>,
     /** What the palette selector shows: `System` or a bundled palette; carried over to a rebuilt screen. */
@@ -99,13 +103,15 @@ fun gridSizeFor(tileSize: Size, widthPx: Int, heightPx: Int): Size = Size(
 )
 
 /**
- * Builds the examples app into a grid of [size]: tile size, tileset, palette and component
- * theme selectors on top (only palette and theme in a terminal), then a matrix tab bar with the groups as horizontal
+ * Builds the examples app into a grid of [size]: font type, tile size, tileset, palette and
+ * component theme selectors on top (only palette and theme in a terminal), then a matrix tab bar with the groups as horizontal
  * tabs and the selected group's examples as vertical tabs, an fps counter in the corner
  * and the latest contained error in the bottom row. Examples are built the first time
  * they are shown.
  *
- * Picking a palette or a tileset of the same cell size applies at once. The palette
+ * Picking a palette or a tileset of the same cell size applies at once. The font type
+ * (CP437 sheets, retro TrueType fonts, Nerd Fonts) narrows the size and tileset selectors to
+ * that kind; when the current size has none of it, the closest size that has is picked. The palette
  * selector's `System` entry follows the host (`Screen.followSystemPalette`): the terminal's
  * own colors, or on the desktop the light / dark member of the family picked last; in a
  * terminal the app starts on it. Picking another
@@ -134,10 +140,13 @@ suspend fun examplesScreen(
             )
         }.filter { it.examples.isNotEmpty() }
 
-    // The previous screen's tileset is kept when its size is the chosen one; after a size
-    // change the first tileset of the new size is used.
+    // The previous screen's tileset is kept when its size and kind are the chosen ones; after
+    // a size or font type change the first tileset of that kind and size is used.
     val tileSize = previous?.tileSizeProperty?.value ?: DEFAULT_TILESET.size
-    val initialTileset = previous?.tilesetProperty?.value?.takeIf { it.size == tileSize } ?: tilesetsFor(tileSize).first()
+    val fontType = previous?.fontTypeProperty?.value?.takeIf { tileSize in it.tileSizes }
+        ?: FontType.entries.first { it.tilesetsFor(tileSize).isNotEmpty() }
+    val initialTileset = previous?.tilesetProperty?.value?.takeIf { it.size == tileSize && it in fontType.tilesetsFor(tileSize) }
+        ?: fontType.tilesetsFor(tileSize).first()
     val initialPalette = previous?.paletteProperty?.value ?: DEFAULT_PALETTE
     val initialChoice = previous?.paletteChoiceProperty?.value
         ?: if (isTerminal) PaletteChoice.System else PaletteChoice.Fixed(initialPalette)
@@ -154,6 +163,7 @@ suspend fun examplesScreen(
 
     val tileSizeProperty = tileSize.toProperty()
     val tilesetProperty = initialTileset.toProperty()
+    val fontTypeProperty = fontType.toProperty()
     val paletteProperty = screen.componentPaletteProperty
     val paletteChoiceProperty = initialChoice.toProperty()
     val themeProperty = initialTheme.toProperty()
@@ -196,7 +206,24 @@ suspend fun examplesScreen(
         root.tileset = changed
     }
 
-    // Header: selectors, no labels (the values say what they are, and four labelled selectors
+    // The value lists of the size and tileset selectors, which follow the font type. A size
+    // the new type has keeps the grid: only the tileset changes. Otherwise the closest size of
+    // that type is picked, and the launcher rebuilds the screen for it.
+    var tileSizes: ListProperty<Size>? = null
+    var tilesets: ListProperty<TilesetResource>? = null
+    fontTypeProperty.onChange { (_, type) ->
+        tileSizes?.value = type.tileSizes.toPersistentList()
+        val current = tileSizeProperty.value
+        if (current in type.tileSizes) {
+            val ofType = type.tilesetsFor(current)
+            tilesets?.value = ofType.toPersistentList()
+            tilesetProperty.value = ofType.first()
+        } else {
+            tileSizeProperty.value = type.nearestSize(current)
+        }
+    }
+
+    // Header: selectors, no labels (the values say what they are, and five labelled selectors
     // do not fit the minimum width). The selectors share the properties above, so a pick lands
     // there.
     val header = hBox {
@@ -206,17 +233,23 @@ suspend fun examplesScreen(
         spacing = 2
         if (isTerminal.not()) {
             selector {
+                width = FONT_TYPE_SELECTOR_WIDTH
+                valueList = FontType.entries
+                selectedProperty = fontTypeProperty
+                toStringMethod = { it.label }
+            }
+            tileSizes = selector {
                 width = TILE_SIZE_SELECTOR_WIDTH
-                valueList = TILE_SIZES
+                valueList = fontType.tileSizes
                 selectedProperty = tileSizeProperty
                 toStringMethod = { "${it.width}x${it.height}" }
-            }
-            selector {
+            }.valuesProperty
+            tilesets = selector {
                 width = SELECTOR_WIDTH
-                valueList = tilesetsFor(tileSize)
+                valueList = fontType.tilesetsFor(tileSize)
                 selectedProperty = tilesetProperty
                 toStringMethod = { it.title }
-            }
+            }.valuesProperty
         }
         selector {
             width = SELECTOR_WIDTH
@@ -367,10 +400,10 @@ suspend fun examplesScreen(
     // Process-wide, like a logger: one installed handler forwards to the screen shown now, so
     // a rebuilt screen replaces the old one instead of chaining onto it (which kept every
     // screen ever built alive through the global defaults).
-    ExamplesErrorHandler.install(ErrorHandler { source, error ->
+    ExamplesErrorHandler.install { source, error ->
         runtimeErrors += source to error
         showError(source, error)
-    })
+    }
 
     screen.display()
     showSelected()
@@ -382,6 +415,7 @@ suspend fun examplesScreen(
             shownKey?.let { views[it]?.onFrame?.invoke() }
         },
         tilesetProperty = tilesetProperty,
+        fontTypeProperty = fontTypeProperty,
         paletteProperty = paletteProperty,
         paletteChoiceProperty = paletteChoiceProperty,
         themeProperty = themeProperty,
@@ -456,6 +490,7 @@ private object ExamplesErrorHandler : ErrorHandler {
 
 private const val HEADER_HEIGHT = 3
 private const val SELECTOR_WIDTH = 26
+private const val FONT_TYPE_SELECTOR_WIDTH = 13
 private const val TILE_SIZE_SELECTOR_WIDTH = 9
 private const val THEME_SELECTOR_WIDTH = 16
 private const val FPS_WIDTH = 8

@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
 import org.hexworks.zircon.api.builder.grid.DEFAULT_TILESET
 import org.hexworks.zircon.compose.ComposeResourceLoader
+import org.hexworks.zircon.fonts.NerdFonts
 import org.hexworks.zircon.compose.TileGridView
 import org.hexworks.zircon.examples.ExamplesScreen
 import org.hexworks.zircon.examples.examplesScreen
@@ -91,12 +92,13 @@ fun ExamplesApp(rebuildKey: Any? = null) {
 }
 
 /**
- * Routes the demos' own Compose resources (REXPaint files, animations) through core's
- * resource loader, next to Zircon's bundled ones.
+ * Routes the demos' own Compose resources (REXPaint files, animations) and the Nerd Fonts
+ * through core's resource loader, next to Zircon's bundled ones.
  */
 fun installResources() {
     ComposeResourceLoader.install()
     ComposeResourceLoader.addProjectResources { path -> Res.readBytes(path) }
+    NerdFonts.install()
 }
 
 private const val RESIZE_DEBOUNCE_MS = 150L

@@ -15,6 +15,7 @@ import org.hexworks.zircon.api.resource.Resource
 import org.hexworks.zircon.api.resource.ResourceLoader
 import org.hexworks.zircon.api.resource.Resources
 import java.io.File
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import kotlin.test.Test
 import io.kotest.matchers.shouldNotBe
 import org.hexworks.zircon.internal.fragment.impl.DefaultMatrixTabBar
@@ -149,6 +150,39 @@ class ExamplesScreenTest {
         val second = runBlocking { examplesScreen(MIN_SIZE, previous = first) }
         second.grid.tileset.size shouldBe Size(8, 16)
         second.grid.tileset shouldBe tilesetsFor(Size(8, 16)).first()
+    }
+
+    @Test
+    fun aFontTypeWithTheCurrentSizeSwitchesTheTilesetInPlace() {
+        val shown = runBlocking { examplesScreen(MIN_SIZE) }
+        (shown.tileSizeProperty as Property<Size>).value = Size(8, 16)
+        val atEightBySixteen = runBlocking { examplesScreen(MIN_SIZE, previous = shown) }
+
+        atEightBySixteen.fontTypeProperty.value = FontType.NERD
+
+        atEightBySixteen.tileSizeProperty.value shouldBe Size(8, 16)
+        atEightBySixteen.grid.tileset shouldBe FontType.NERD.tilesetsFor(Size(8, 16)).first()
+    }
+
+    @Test
+    fun aFontTypeWithoutTheCurrentSizeMovesToTheClosestSizeItHas() {
+        val first = runBlocking { examplesScreen(MIN_SIZE) }
+        first.tileSizeProperty.value shouldBe Size(16, 16)
+
+        first.fontTypeProperty.value = FontType.NERD
+        first.tileSizeProperty.value shouldBe Size(8, 16)
+        val second = runBlocking { examplesScreen(MIN_SIZE, previous = first) }
+
+        second.fontTypeProperty.value shouldBe FontType.NERD
+        second.grid.tileset shouldBe FontType.NERD.tilesetsFor(Size(8, 16)).first()
+    }
+
+    @Test
+    fun everyFontTypeHasATilesetForEachOfItsSizes() {
+        FontType.entries.forEach { type ->
+            type.tileSizes.forEach { size -> type.tilesetsFor(size).shouldNotBeEmpty() }
+        }
+        FontType.NERD.tileSizes shouldBe listOf(Size(6, 12), Size(8, 16), Size(10, 20), Size(12, 24))
     }
 
     @Test

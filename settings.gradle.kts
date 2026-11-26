@@ -23,6 +23,7 @@ rootProject.name = "zircon"
 
 include(":zircon.core")
 include(":zircon.compose")
+include(":zircon.fonts")
 include(":zircon.terminal")
 include(":zircon.examples")
 include(":zircon.examples.compose")
