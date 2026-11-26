@@ -1,3 +1,18 @@
+---
+covers:
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ComponentPalette.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ComponentPaletteBuilder.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/PaletteKey.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/PaletteStyles.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/BundledPaletteVariants.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/Palettes.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/behavior/ComponentPaletteOverride.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/AnsiPalettes.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/BundledPalettes.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/ColorContrast.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/DefaultComponentPalette.kt"
+---
+
 # Component Palettes
 
 Follow-up to [component-themes.md](component-themes.md). Decided in the grill on 2026-11-16, after the research in

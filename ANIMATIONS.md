@@ -1,3 +1,12 @@
+---
+covers:
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/animation/**"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/animation/**"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/builder/animation/**"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/AnimationResources.kt"
+  - "zircon.examples/src/commonMain/kotlin/org/hexworks/zircon/examples/animations/**"
+---
+
 # Animations (`.zap` files)
 
 A Zircon animation is a zip archive with the extension `.zap`. It holds one REXPaint `.xp`

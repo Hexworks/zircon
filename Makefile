@@ -5,7 +5,8 @@
 # Thin wrappers around the Gradle build so the common tasks have short names:
 #
 #   make build      ← compile every module for every target
-#   make test       ← run the whole check (tests on every host target, API checks)
+#   make test       ← run the whole check (docs check, tests on every host target, API checks)
+#   make docs-check ← doc links resolve and every file is covered by a doc
 #   make demo       ← run the demos app, asks whether to open it on the desktop or in the browser
 #   make            ← runs the first target (build) by default
 #
@@ -39,7 +40,7 @@ PLATFORM  ?=
 # These targets are commands, not files — always run them regardless of
 # whether a file with that name exists.
 
-.PHONY: build test demo demo-desktop demo-browser demo-terminal clean
+.PHONY: build test docs-check demo demo-desktop demo-browser demo-terminal clean
 
 
 # ─── Targets ─────────────────────────────────────────────────────────────────
@@ -63,8 +64,20 @@ build:
 #
 # Usage: make test
 
-test:
+test: docs-check
 	$(GRADLE) $(GRADLE_FLAGS) check
+
+# docs-check: Check the documentation against the code (see docs/readme.md).
+#
+#   Fails on a relative link or #anchor that doesn't resolve, and on a file no
+#   doc covers. The first line runs the unit tests of the check itself and of
+#   the Claude Code docs hook. Needs Node (pinned in mise.toml).
+#
+# Usage: make docs-check
+
+docs-check:
+	node --test scripts/*.test.mjs .claude/hooks/*.test.mjs
+	node scripts/docs-check.mjs
 
 # demo: Open the demos app (zircon.examples) on the desktop or in the browser.
 #

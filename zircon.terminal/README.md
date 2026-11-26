@@ -1,3 +1,11 @@
+---
+covers:
+  - "zircon.terminal/src/*Main/**"
+  - "zircon.terminal/build.gradle.kts"
+  - "zircon.examples.terminal/src/*Main/**"
+  - "zircon.examples.terminal/build.gradle.kts"
+---
+
 # zircon.terminal
 
 The terminal renderer: `runTerminal(grid)` draws a `TileGrid` as text in the terminal the

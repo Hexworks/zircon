@@ -1,3 +1,20 @@
+---
+covers:
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ComponentTheme.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ComponentRole.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/Part.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/Variant.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ThemeEntry.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ThemeKey.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/PinnedAspects.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/StyleOverrideKey.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ComponentFactory.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/ComponentThemes.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/behavior/ComponentThemeOverride.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/api/fragment/builder/ThemedFragmentBuilder.kt"
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/DefaultComponentTheme.kt"
+---
+
 # Component Themes
 
 Currently we have `ColorTheme`s in Zircon which is a very limited theming feature: it has fixed 5 colors, and nothing else.

@@ -1,3 +1,10 @@
+---
+covers:
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/{SystemTheme,NativeCommand}*.kt"
+  - "zircon.core/src/*Main/kotlin/org/hexworks/zircon/api/component/theme/ThemeMode.kt"
+  - "zircon.compose/src/*Main/kotlin/org/hexworks/zircon/compose/SystemThemeSource*.kt"
+---
+
 # System Theme and Palette Tuning Handover
 
 Follow-up to [component-palettes.md](component-palettes.md) (palettes landed, `ColorTheme` removed 2026-11-17) and

@@ -1,3 +1,9 @@
+---
+covers:
+  - "zircon.core/src/commonMain/kotlin/org/hexworks/zircon/internal/component/theme/neobrutalism/**"
+  - "zircon.examples/src/commonMain/kotlin/org/hexworks/zircon/examples/themes/**"
+---
+
 # Neobrutalism Component Theme
 
 Reference for the first component theme (see [component-themes.md](component-themes.md)). The source is HyperUI's
@@ -20,7 +26,8 @@ move from the 100 shade on 900 text to the 800 shade on 50 text.
 
 Every device HyperUI uses has a cell-level equivalent. Shadows need a tileset with the Unicode Block Elements
 (U+2580 to U+259F) and the borders need the heavy box-drawing glyphs (U+250F and friends). A CP437 sheet has only
-`▌ ▀ █` of these, so the theme needs a TrueType or Nerd Font tileset.
+`▌ ▀ █` of these, so the theme needs a TrueType or Nerd Font tileset (`NerdFontResources`, in `zircon.fonts`). The
+Compose renderer draws both blocks in code rather than from the font, so the borders and shadows join with every font.
 
 | HyperUI                                                              | Tile grid                                                                                           | Fidelity                                                                                                   |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |

@@ -1,3 +1,20 @@
+---
+covers:
+  - "settings.gradle.kts"
+  - "build.gradle.kts"
+  - "gradle.properties"
+  - "gradle/libs.versions.toml"
+  - "mise.toml"
+  - "Makefile"
+  - ".github/workflows/**"
+  - "zircon.core/build.gradle.kts"
+  - "zircon.compose/build.gradle.kts"
+  - "zircon.examples/build.gradle.kts"
+  - "zircon.examples.compose/**"
+  - "zircon.examples.desktop/**"
+  - "zircon.examples.web/**"
+---
+
 # Zircon - A user-friendly Tile Engine & Text GUI
 
 Zircon is a Kotlin Multiplatform library for games and tools drawn on a grid of tiles:
