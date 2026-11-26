@@ -54,4 +54,23 @@ class InflateTest {
         archive.read("stored.txt").decodeToString() shouldBe "stored entry"
         archive.read("dir/deflated.txt").decodeToString() shouldBe big
     }
+
+    @Test
+    fun compressedDataDecompressesToTheSameBytes() {
+        Gzip.decompress(Gzip.compress(big.encodeToByteArray())).decodeToString() shouldBe big
+    }
+
+    @Test
+    fun dataLongerThanOneStoredBlockDecompressesToTheSameBytes() {
+        val data = ByteArray(150_000) { (it * 31).toByte() }
+
+        Gzip.decompress(Gzip.compress(data)).contentEquals(data) shouldBe true
+    }
+
+    /** Block and trailer are those of Python's `gzip.compress(b"stored block", 0, mtime=0)`. */
+    @Test
+    fun compressWritesAStoredBlockWithTheChecksumOfTheData() {
+        Gzip.compress("stored block".encodeToByteArray()).toHexString() shouldBe
+            "1f8b08000000000000ff" + "010c00f3ff73746f72656420626c6f636b" + "94a3243d" + "0c000000"
+    }
 }

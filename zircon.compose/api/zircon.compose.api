@@ -173,8 +173,9 @@ public final class org/hexworks/zircon/compose/tileset/TrueTypeTileset : org/hex
 	public static final field $stable I
 	public static final field COLUMNS I
 	public static final field FONT_SIZE_RATIO F
+	public static final field INITIAL_ROWS I
+	public static final field MAX_ROWS I
 	public static final field PROBE_TEXT Ljava/lang/String;
-	public static final field ROWS I
 	public fun <init> (Lorg/hexworks/zircon/api/resource/TilesetResource;)V
 	public synthetic fun drawTile (Lorg/hexworks/zircon/api/data/Tile;Ljava/lang/Object;Lorg/hexworks/zircon/api/data/Position;)V
 	public fun drawTile (Lorg/hexworks/zircon/api/data/Tile;Lorg/hexworks/zircon/compose/FrameData;Lorg/hexworks/zircon/api/data/Position;)V

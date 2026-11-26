@@ -144,6 +144,7 @@ public final class org/hexworks/zircon/api/REXPaintResourcesKt {
 	public static final fun loadREXFile (Lorg/hexworks/zircon/api/resource/Resource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun loadREXFile ([B)Lorg/hexworks/zircon/api/resource/REXPaintResource;
 	public static synthetic fun loadREXFile$default (Ljava/lang/String;Lorg/hexworks/zircon/api/resource/ResourceType;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun saveREXFile (Ljava/util/List;)[B
 }
 
 public final class org/hexworks/zircon/api/TilesetsKt {
@@ -1172,9 +1173,11 @@ public final class org/hexworks/zircon/api/builder/data/CharacterTileBuilder : o
 	public synthetic fun build ()Ljava/lang/Object;
 	public fun build ()Lorg/hexworks/zircon/api/data/CharacterTile;
 	public final fun getCharacter ()C
+	public final fun getCodePoint ()I
 	public final fun getStyleSet ()Lorg/hexworks/zircon/api/graphics/StyleSet;
 	public final fun getTileset ()Lorg/hexworks/zircon/api/resource/TilesetResource;
 	public final fun setCharacter (C)V
+	public final fun setCodePoint (I)V
 	public final fun setStyleSet (Lorg/hexworks/zircon/api/graphics/StyleSet;)V
 	public final fun setTileset (Lorg/hexworks/zircon/api/resource/TilesetResource;)V
 	public final fun unaryPlus (C)V
@@ -3685,22 +3688,28 @@ public final class org/hexworks/zircon/api/data/BlockTileType : java/lang/Enum {
 }
 
 public final class org/hexworks/zircon/api/data/CharacterTile : org/hexworks/zircon/api/behavior/HasStyle, org/hexworks/zircon/api/behavior/TilesetHolder, org/hexworks/zircon/api/data/Tile, org/hexworks/zircon/api/graphics/StyleSet {
+	public static final field MAX_CODE_POINT I
+	public static final field REPLACEMENT_CHARACTER C
 	public fun <init> (CLorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;)V
 	public synthetic fun <init> (CLorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()C
+	public fun <init> (ILorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;)V
+	public synthetic fun <init> (ILorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
 	public final fun component2 ()Lorg/hexworks/zircon/api/graphics/StyleSet;
 	public final fun component3 ()Lorg/hexworks/zircon/api/resource/TilesetResource;
-	public final fun copy (CLorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;)Lorg/hexworks/zircon/api/data/CharacterTile;
-	public static synthetic fun copy$default (Lorg/hexworks/zircon/api/data/CharacterTile;CLorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;ILjava/lang/Object;)Lorg/hexworks/zircon/api/data/CharacterTile;
+	public final fun copy (ILorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;)Lorg/hexworks/zircon/api/data/CharacterTile;
+	public static synthetic fun copy$default (Lorg/hexworks/zircon/api/data/CharacterTile;ILorg/hexworks/zircon/api/graphics/StyleSet;Lorg/hexworks/zircon/api/resource/TilesetResource;ILjava/lang/Object;)Lorg/hexworks/zircon/api/data/CharacterTile;
 	public synthetic fun createCopy ()Ljava/lang/Object;
 	public fun createCopy ()Lorg/hexworks/zircon/api/data/CharacterTile;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getBackgroundColor ()Lorg/hexworks/zircon/api/color/Color;
 	public fun getCacheKey ()Ljava/lang/String;
 	public final fun getCharacter ()C
+	public final fun getCodePoint ()I
 	public fun getForegroundColor ()Lorg/hexworks/zircon/api/color/Color;
 	public fun getModifiers ()Ljava/util/Set;
 	public fun getStyleSet ()Lorg/hexworks/zircon/api/graphics/StyleSet;
+	public final fun getText ()Ljava/lang/String;
 	public fun getTileType ()Lorg/hexworks/zircon/api/data/TileType;
 	public fun getTileset ()Lorg/hexworks/zircon/api/resource/TilesetResource;
 	public fun hashCode ()I
@@ -3712,6 +3721,7 @@ public final class org/hexworks/zircon/api/data/CharacterTile : org/hexworks/zir
 	public fun withBackgroundColor (Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/api/data/CharacterTile;
 	public synthetic fun withBackgroundColor (Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/api/graphics/StyleSet;
 	public final fun withCharacter (C)Lorg/hexworks/zircon/api/data/CharacterTile;
+	public final fun withCodePoint (I)Lorg/hexworks/zircon/api/data/CharacterTile;
 	public fun withForegroundColor (Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/api/data/CharacterTile;
 	public synthetic fun withForegroundColor (Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/api/graphics/StyleSet;
 	public synthetic fun withModifiers (Ljava/util/Set;)Ljava/lang/Object;
@@ -7848,6 +7858,7 @@ public final class org/hexworks/zircon/api/graphics/nerd/FontAwesomeGlyphs : jav
 
 public final class org/hexworks/zircon/api/graphics/nerd/GlyphsKt {
 	public static final fun codePointToString (I)Ljava/lang/String;
+	public static final fun toCodePoints (Ljava/lang/String;)[I
 }
 
 public final class org/hexworks/zircon/api/graphics/nerd/IecPowerGlyphs : java/lang/Enum {
@@ -61099,15 +61110,15 @@ public final class org/hexworks/zircon/internal/util/markovchain/DefaultMarkovCh
 }
 
 public final class org/hexworks/zircon/internal/util/rex/REXCell {
-	public fun <init> (CLorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;)V
-	public final fun component1 ()C
+	public fun <init> (ILorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;)V
+	public final fun component1 ()I
 	public final fun component2 ()Lorg/hexworks/zircon/api/color/Color;
 	public final fun component3 ()Lorg/hexworks/zircon/api/color/Color;
-	public final fun copy (CLorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/internal/util/rex/REXCell;
-	public static synthetic fun copy$default (Lorg/hexworks/zircon/internal/util/rex/REXCell;CLorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;ILjava/lang/Object;)Lorg/hexworks/zircon/internal/util/rex/REXCell;
+	public final fun copy (ILorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;)Lorg/hexworks/zircon/internal/util/rex/REXCell;
+	public static synthetic fun copy$default (Lorg/hexworks/zircon/internal/util/rex/REXCell;ILorg/hexworks/zircon/api/color/Color;Lorg/hexworks/zircon/api/color/Color;ILjava/lang/Object;)Lorg/hexworks/zircon/internal/util/rex/REXCell;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()Lorg/hexworks/zircon/api/color/Color;
-	public final fun getCharacter ()C
+	public final fun getCodePoint ()I
 	public final fun getForegroundColor ()Lorg/hexworks/zircon/api/color/Color;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

@@ -1,5 +1,6 @@
 package org.hexworks.zircon.api.data
 
+import org.hexworks.zircon.api.graphics.nerd.codePointToString
 import org.hexworks.zircon.api.behavior.HasStyle
 import org.hexworks.zircon.api.behavior.TilesetHolder
 import org.hexworks.zircon.api.color.Color
@@ -10,7 +11,10 @@ import org.hexworks.zircon.api.modifier.Modifier
 import org.hexworks.zircon.api.resource.TilesetResource
 
 /**
- * A [Tile] that draws a single [character] with a [styleSet].
+ * A [Tile] that draws a single glyph with a [styleSet]. The glyph is a Unicode [codePoint],
+ * so it can be anything a font has, including the Nerd Font icons above `U+FFFF` that a
+ * [Char] cannot hold. One tile is one code point: sequences (combining marks, emoji with
+ * joiners) are not supported.
  *
  * A [CharacterTile] normally draws with the tileset of the layer it sits on, so its
  * [tileset] is [TilesetResource.Companion.UNKNOWN]. A tile that carries its own [tileset] (see
@@ -19,17 +23,39 @@ import org.hexworks.zircon.api.resource.TilesetResource
  * tileset than the grid.
  */
 public data class CharacterTile(
-    val character: Char,
+    val codePoint: Int,
     override val styleSet: StyleSet = StyleSet.defaultStyle(),
     override val tileset: TilesetResource = TilesetResource.Companion.UNKNOWN,
 ) : Tile, StyleSet, HasStyle<CharacterTile>, TilesetHolder {
+
+    init {
+        require(codePoint in 0..MAX_CODE_POINT) { "Invalid code point: $codePoint" }
+    }
+
+    public constructor(
+        character: Char,
+        styleSet: StyleSet = StyleSet.defaultStyle(),
+        tileset: TilesetResource = TilesetResource.Companion.UNKNOWN,
+    ) : this(codePoint = character.code, styleSet = styleSet, tileset = tileset)
+
+    /**
+     * The glyph as a [Char], for code that works with text. A [codePoint] above `U+FFFF`
+     * does not fit into one and reads as the replacement character `U+FFFD`; use [text]
+     * or [codePoint] where those can occur.
+     */
+    public val character: Char
+        get() = if (codePoint <= Char.MAX_VALUE.code) codePoint.toChar() else REPLACEMENT_CHARACTER
+
+    /** The glyph as a string: one [Char], or a surrogate pair above `U+FFFF`. */
+    public val text: String
+        get() = codePointToString(codePoint)
     override val tileType: TileType = TileType.CHARACTER_TILE
 
     override val cacheKey: String
         get() = if (tileset.isUnknown) {
-            "CharacterTile(c=$character,s=${styleSet.cacheKey})"
+            "CharacterTile(c=$text,s=${styleSet.cacheKey})"
         } else {
-            "CharacterTile(c=$character,s=${styleSet.cacheKey},t=${tileset.id})"
+            "CharacterTile(c=$text,s=${styleSet.cacheKey},t=${tileset.id})"
         }
 
     override val foregroundColor: Color
@@ -120,12 +146,19 @@ public data class CharacterTile(
         }
     }
 
-    public fun withCharacter(character: Char): CharacterTile {
-        return if (this.character == character) {
+    public fun withCharacter(character: Char): CharacterTile = withCodePoint(character.code)
+
+    public fun withCodePoint(codePoint: Int): CharacterTile {
+        return if (this.codePoint == codePoint) {
             this
         } else {
-            copy(character = character)
+            copy(codePoint = codePoint)
         }
+    }
+
+    private companion object {
+        const val MAX_CODE_POINT = 0x10FFFF
+        const val REPLACEMENT_CHARACTER = '\uFFFD'
     }
 }
 

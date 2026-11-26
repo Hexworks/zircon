@@ -3,10 +3,11 @@ package org.hexworks.zircon.internal.util.rex
 import org.hexworks.zircon.api.color.Color
 
 /**
- * Represents a CP437 character on a REX Paint [REXLayer].
+ * Represents one cell of a REX Paint [REXLayer].
  */
 public data class REXCell(
-    val character: Char,
+    /** The Unicode code point of the cell's glyph. */
+    val codePoint: Int,
     val foregroundColor: Color,
     val backgroundColor: Color
 )

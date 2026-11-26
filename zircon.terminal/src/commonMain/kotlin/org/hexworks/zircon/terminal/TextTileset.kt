@@ -45,29 +45,31 @@ public class TextTileset(private val resource: TilesetResource) : Tileset<CellBu
         val foreground = characterTile.foregroundColor
         if (!background.isTransparent) {
             context.backgrounds[index] = CellBuffer.pack(background)
-            context.codes[index] = cellCodeOf(characterTile.character)
+            context.codes[index] = cellCodeOf(characterTile.codePoint)
             context.foregrounds[index] = CellBuffer.pack(foreground)
-        } else if (!foreground.isTransparent && characterTile.character != ' ') {
-            context.codes[index] = cellCodeOf(characterTile.character)
+        } else if (!foreground.isTransparent && characterTile.codePoint != CellBuffer.SPACE) {
+            context.codes[index] = cellCodeOf(characterTile.codePoint)
             context.foregrounds[index] = CellBuffer.pack(foreground)
         }
     }
 
     public companion object {
         /**
-         * The code point written for [character]: control characters become a space, and
-         * characters a terminal would draw wider or narrower than one cell become U+FFFD
-         * so the grid never drifts (see [TerminalCharacters]).
+         * The code point written for [codePoint]: control characters become a space, and
+         * surrogates and code points a terminal would draw wider or narrower than one cell
+         * become U+FFFD so the grid never drifts (see [TerminalCharacters]).
          */
-        public fun cellCodeOf(character: Char): Int {
-            val code = character.code
-            return when {
-                code < 0x20 || code in 0x7F..0x9F -> CellBuffer.SPACE
-                character.isSurrogate() -> TerminalCharacters.REPLACEMENT
-                !TerminalCharacters.isSingleWidth(code) -> TerminalCharacters.REPLACEMENT
-                else -> code
-            }
+        public fun cellCodeOf(codePoint: Int): Int = when {
+            codePoint < 0x20 || codePoint in 0x7F..0x9F -> CellBuffer.SPACE
+            codePoint in SURROGATES -> TerminalCharacters.REPLACEMENT
+            !TerminalCharacters.isSingleWidth(codePoint) -> TerminalCharacters.REPLACEMENT
+            else -> codePoint
         }
+
+        /** [cellCodeOf] for a [Char]. */
+        public fun cellCodeOf(character: Char): Int = cellCodeOf(character.code)
+
+        private val SURROGATES = 0xD800..0xDFFF
     }
 }
 

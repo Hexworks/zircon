@@ -135,6 +135,7 @@ public final class org/hexworks/zircon/terminal/TextTileset : org/hexworks/zirco
 
 public final class org/hexworks/zircon/terminal/TextTileset$Companion {
 	public final fun cellCodeOf (C)I
+	public final fun cellCodeOf (I)I
 }
 
 public final class org/hexworks/zircon/terminal/TextTilesetLoader : org/hexworks/zircon/api/tileset/TilesetLoader {

@@ -50,7 +50,7 @@ public abstract class BaseTileGraphics(
                 (currTiles[Position(x, y)] ?: Tile.defaultTile())
                     .asCharacterTileOrNull()
                     .orElseGet { Tile.defaultTile() }
-                    .character.toString()
+                    .text
             }.plus("\n")
         }.trim()
     }

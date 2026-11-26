@@ -1,5 +1,6 @@
 package org.hexworks.zircon.api.builder.graphics
 
+import org.hexworks.zircon.api.graphics.nerd.toCodePoints
 import org.hexworks.cobalt.core.api.UUID
 import org.hexworks.zircon.api.builder.Builder
 import org.hexworks.zircon.api.builder.data.characterTile
@@ -50,7 +51,7 @@ public class CharacterTileStringBuilder : Builder<CharacterTileString> {
             characterTiles = if (text == NO_VALUE || text.isBlank()) {
                 listOf()
             } else {
-                text.map(template::withCharacter)
+                text.toCodePoints().map(template::withCodePoint)
             },
             size = size,
             textWrap = textWrap

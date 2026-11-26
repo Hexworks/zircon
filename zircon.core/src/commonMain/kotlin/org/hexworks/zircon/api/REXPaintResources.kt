@@ -6,8 +6,16 @@ import org.hexworks.zircon.api.resource.ResourceType
 import org.hexworks.zircon.api.resource.loadBytes
 import org.hexworks.zircon.api.resource.REXPaintResource
 import org.hexworks.zircon.internal.util.compression.Gzip
+import org.hexworks.zircon.api.color.Color
+import org.hexworks.zircon.api.data.CharacterTile
+import org.hexworks.zircon.api.data.Position
+import org.hexworks.zircon.api.data.Tile
+import org.hexworks.zircon.api.graphics.TileGraphics
+import org.hexworks.zircon.internal.util.CP437IndexOrNull
 import org.hexworks.zircon.internal.util.convertCp437toUnicode
 import org.hexworks.zircon.internal.util.io.ByteReader
+import org.hexworks.zircon.internal.util.io.ByteWriter
+import org.hexworks.zircon.internal.util.rex.REX_TRANSPARENT_BACKGROUND
 import org.hexworks.zircon.internal.util.rex.REXCell
 import org.hexworks.zircon.internal.util.rex.REXFile
 import org.hexworks.zircon.internal.util.rex.REXLayer
@@ -77,6 +85,72 @@ public fun loadREXFile(source: ByteArray): REXPaintResource {
 }
 
 /**
+ * Saves [layers] as a REXPaint `.xp` file and returns its bytes, which [loadREXFile] reads
+ * back. All layers must have the same size; REXPaint itself opens at most nine.
+ *
+ * What a cell holds:
+ * - A [CharacterTile] with a background: its glyph and colors. A transparent background
+ *   under a visible glyph is written as black, since the format has no such cell.
+ * - Anything else (no tile, a tile that is not a character tile, a blank transparent tile):
+ *   REXPaint's transparent cell, which [loadREXFile] skips.
+ *
+ * A glyph of Code Page 437 is written as its CP437 index, as REXPaint does. Any other
+ * glyph (a Nerd Font icon for example) is written as its Unicode code point: Zircon reads
+ * it back, REXPaint shows a wrong glyph for it. The exception are the code points below
+ * 256 that are not in Code Page 437 (`©` for example): they would be read as a CP437
+ * index, so they are written as `?`.
+ */
+public fun saveREXFile(layers: List<TileGraphics>): ByteArray {
+    require(layers.isNotEmpty()) { "A REXPaint file needs at least one layer" }
+    val size = layers.first().size
+    require(layers.all { it.size == size }) { "All layers of a REXPaint file must have the same size" }
+
+    val out = ByteWriter(XP_HEADER_SIZE + layers.size * (XP_LAYER_HEADER_SIZE + size.width * size.height * XP_CELL_SIZE))
+    out.writeIntLE(XP_VERSION)
+    out.writeIntLE(layers.size)
+    for (layer in layers) {
+        out.writeIntLE(size.width)
+        out.writeIntLE(size.height)
+        // Column-major, like the reader.
+        for (x in 0 until size.width) {
+            for (y in 0 until size.height) {
+                out.writeRexCell(layer.getTileAtOrNull(Position(x, y)))
+            }
+        }
+    }
+    return Gzip.compress(out.toByteArray())
+}
+
+private fun ByteWriter.writeRexCell(tile: Tile?) {
+    val character = tile as? CharacterTile
+    val isBlank = character == null || character.codePoint == ' '.code || character.foregroundColor.isTransparent
+    if (character == null || (character.backgroundColor.isTransparent && isBlank)) {
+        writeIntLE(0)
+        writeColor(XP_BLACK)
+        writeColor(REX_TRANSPARENT_BACKGROUND)
+        return
+    }
+    writeIntLE(if (character.foregroundColor.isTransparent) ' '.code else character.codePoint.codePointToXpCode())
+    writeColor(if (character.foregroundColor.isTransparent) XP_BLACK else character.foregroundColor)
+    writeColor(if (character.backgroundColor.isTransparent) XP_BLACK else character.backgroundColor)
+}
+
+private fun ByteWriter.writeColor(color: Color) {
+    writeUByte(color.red)
+    writeUByte(color.green)
+    writeUByte(color.blue)
+}
+
+private fun Int.codePointToXpCode(): Int {
+    val cp437Index = if (this <= Char.MAX_VALUE.code) toChar().CP437IndexOrNull() else null
+    return when {
+        cp437Index != null -> cp437Index
+        this < CP437_SIZE -> '?'.code
+        else -> this
+    }
+}
+
+/**
  * Factory method for [REXFile]. It takes an uncompressed [ByteArray] argument and reads out the REX Paint
  * [REXFile] object as defined in the <a href="http://www.gridsagegames.com/rexpaint/manual.txt">REX
  * Paint manual</a>.
@@ -110,8 +184,28 @@ internal fun ByteReader.nextRexLayer(): REXLayer {
 
 internal fun ByteReader.nextRexCell(): REXCell {
     return REXCell(
-        character = readIntLE().convertCp437toUnicode(),
+        codePoint = readIntLE().xpCodeToCodePoint(),
         foregroundColor = color(readUByte(), readUByte(), readUByte()),
         backgroundColor = color(readUByte(), readUByte(), readUByte())
     )
 }
+
+/**
+ * REXPaint writes the CP437 index of a glyph. Zircon also saves glyphs that are not in
+ * Code Page 437 (see [saveREXFile]), as their Unicode code point; those are all above
+ * the 256 indices, so the two cannot be mixed up.
+ */
+private fun Int.xpCodeToCodePoint(): Int = when {
+    this in 0 until CP437_SIZE -> convertCp437toUnicode().code
+    this in CP437_SIZE..MAX_CODE_POINT -> this
+    else -> ' '.code
+}
+
+// Negative since REXPaint R9, to tell the file from the older ones that start with the layer count.
+private const val XP_VERSION = -1
+private const val XP_HEADER_SIZE = 8
+private const val XP_LAYER_HEADER_SIZE = 8
+private const val XP_CELL_SIZE = 10
+private val XP_BLACK = color(0, 0, 0)
+private const val CP437_SIZE = 256
+private const val MAX_CODE_POINT = 0x10FFFF

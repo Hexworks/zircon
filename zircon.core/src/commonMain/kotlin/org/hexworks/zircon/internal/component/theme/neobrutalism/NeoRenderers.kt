@@ -39,8 +39,8 @@ public class NeoContentRenderer : ComponentRenderer<Component> {
         when (component) {
             is Icon -> {
                 drawWindow.fillWith(style)
-                val char = (component.icon as? CharacterTile)?.character ?: ' '
-                drawWindow.put(char, style, 0, 0)
+                val glyph = (component.icon as? CharacterTile)?.codePoint ?: ' '.code
+                drawWindow.draw(characterTile { codePoint = glyph; styleSet = style }, Position(0, 0))
             }
             is TextOverride -> drawWindow.fillWithText(component.text, style, TextWrap.WORD_WRAP)
             else -> drawWindow.fillWith(style)

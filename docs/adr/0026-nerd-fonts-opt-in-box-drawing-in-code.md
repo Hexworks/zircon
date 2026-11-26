@@ -6,6 +6,6 @@ Themes like Neobrutalism need heavy box drawing, eighth blocks and icons that CP
 
 - `NerdFonts.install()` must be called: Compose resources belong to their module and wasm has no service loading.
 - Box and block characters look the same in every TrueType font because none of them come from the font. This holds for the Compose renderer only; a terminal draws its own glyphs ([ADR-0011](./0011-terminal-cells-are-text-in-truecolor-with-diffed-output.md)).
-- A tile holds one `Char`, so only icons in the Basic Multilingual Plane are reachable; the Material Design set above U+F0000 is not.
+- When this was decided a tile held one `Char`, so the Material Design set above U+F0000 was out of reach. [ADR-0029](./0029-a-character-tile-holds-a-code-point.md) lifted that.
 - Glyphs a font lacks fall back to a system font on the JVM but not in the browser, where they show as missing-glyph boxes.
 - Pixel fonts drawn off their native size stay soft whatever the settings; fixing that needs a native pixel size per font.

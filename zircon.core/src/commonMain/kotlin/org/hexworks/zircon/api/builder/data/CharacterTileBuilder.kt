@@ -16,7 +16,21 @@ import org.hexworks.zircon.api.resource.TilesetResource
 @ZirconDsl
 public class CharacterTileBuilder : Builder<CharacterTile> {
 
-    public var character: Char = ' '
+    /**
+     * The Unicode code point of the glyph. Set this for glyphs above `U+FFFF` (Nerd Font
+     * icons such as Material Design), which a [Char] cannot hold.
+     */
+    public var codePoint: Int = ' '.code
+
+    /**
+     * The glyph as a [Char]; setting it sets [codePoint]. Reads as `U+FFFD` when the code
+     * point does not fit into a [Char].
+     */
+    public var character: Char
+        get() = if (codePoint <= Char.MAX_VALUE.code) codePoint.toChar() else '\uFFFD'
+        set(value) {
+            codePoint = value.code
+        }
     public var styleSet: StyleSet = StyleSet.defaultStyle()
 
     /**
@@ -27,7 +41,7 @@ public class CharacterTileBuilder : Builder<CharacterTile> {
 
     override fun build(): CharacterTile {
         return CharacterTile(
-            character = character,
+            codePoint = codePoint,
             styleSet = styleSet,
             tileset = tileset,
         )

@@ -9,7 +9,7 @@ import org.hexworks.zircon.api.data.Size
 import org.hexworks.zircon.api.graphics.Layer
 import org.hexworks.zircon.api.resource.TilesetResource
 
-private val REX_TRANSPARENT_BACKGROUND = Color.create(255, 0, 255)
+internal val REX_TRANSPARENT_BACKGROUND = Color.create(255, 0, 255)
 
 /**
  * Represents a REX Paint Layer, which contains its size information (width, height) and a [List] of [REXCell]s.
@@ -38,7 +38,7 @@ public data class REXLayer(
                 }
                 layer.draw(
                     tile = characterTile {
-                        character = cell.character
+                        codePoint = cell.codePoint
                         withStyleSet {
                             backgroundColor = cell.backgroundColor
                             foregroundColor = cell.foregroundColor

@@ -87,4 +87,9 @@ class AnsiEncoderTest {
         TextTileset.cellCodeOf('║') shouldBe '║'.code
         TextTileset.cellCodeOf('') shouldBe 0xE0B0
     }
+
+    @Test
+    fun aNerdFontGlyphAboveTheBasicPlaneKeepsItsCodePoint() {
+        TextTileset.cellCodeOf(0xF0004) shouldBe 0xF0004
+    }
 }
